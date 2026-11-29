@@ -52,9 +52,19 @@ public class PlayerInteractions : MonoBehaviour
 
         if (other.CompareTag("Checkpoint"))
         {
+            // Save the checkpoint as the new respawn position
             movement.SetCheckpoint(
                 other.transform.position + Vector3.up * 1.5f
             );
+
+            // Change the checkpoint color to green
+            CheckpointColor checkpoint =
+                other.GetComponent<CheckpointColor>();
+
+            if (checkpoint != null)
+            {
+                checkpoint.ActivateCheckpoint();
+            }
         }
 
         if (other.CompareTag("Hazard"))

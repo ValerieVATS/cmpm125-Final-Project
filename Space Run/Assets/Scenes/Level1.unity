@@ -1390,6 +1390,7 @@ GameObject:
   - component: {fileID: 886576198}
   - component: {fileID: 886576197}
   - component: {fileID: 886576196}
+  - component: {fileID: 886576201}
   m_Layer: 0
   m_Name: Checkpoint1
   m_TagString: Checkpoint
@@ -1513,12 +1514,26 @@ Transform:
   m_GameObject: {fileID: 886576195}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -1, y: 0.97656, z: 2.5901098}
+  m_LocalPosition: {x: -1, y: 0.97656, z: 1.7}
   m_LocalScale: {x: 1, y: 0.1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1888686685}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &886576201
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 886576195}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 382f430f6e15043bb939c05cf2f677f1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CheckpointColor
+  inactiveMaterial: {fileID: 2100000, guid: a5b06628a9f2645669cf805cfbba4a82, type: 2}
+  activeMaterial: {fileID: 2100000, guid: 521608d17130547bc8cd0c881ab6b35a, type: 2}
 --- !u!1 &1052327514
 GameObject:
   m_ObjectHideFlags: 0
@@ -2185,6 +2200,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInteractions
   starsCollected: 0
   requiredStars: 3
+  starCounterText: {fileID: 0}
   exitGate: {fileID: 833103685}
 --- !u!1 &2127757626
 GameObject:
