@@ -12,6 +12,7 @@ public class PlayerMovement : MonoBehaviour
     private CharacterController controller;
     private Vector3 velocity;
     private Vector3 respawnPoint;
+    private bool stunnedByHazard;
 
     void Start()
     {
@@ -21,6 +22,7 @@ public class PlayerMovement : MonoBehaviour
 
     void Update()
     {
+        if (stunnedByHazard) return;
         // Check whether the player is on a platform
         bool grounded = controller.isGrounded;
 
@@ -60,6 +62,8 @@ public class PlayerMovement : MonoBehaviour
         respawnPoint = position;
         Debug.Log("Checkpoint activated!");
     }
+
+    public void SetHazardStun(bool stunned) { stunnedByHazard = stunned; }
 
     public void Respawn()
     {

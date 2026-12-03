@@ -77,7 +77,9 @@ public class PlayerInteractions : MonoBehaviour
 
         if (other.CompareTag("Hazard"))
         {
-            movement.Respawn();
+            AlienHazard alien = other.GetComponentInParent<AlienHazard>();
+            if (alien != null) alien.Hit(movement);
+            else movement.Respawn();
         }
 
         if (other.CompareTag("Finish"))

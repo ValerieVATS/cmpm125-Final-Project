@@ -36,6 +36,26 @@ public static class SpaceRunSubmissionBuild
                 throw new Exception("Scene is missing its following camera: " + path);
             if (GameObject.Find("Checkpoint1") == null || GameObject.Find("Checkpoint2") == null)
                 throw new Exception("Scene needs two checkpoints for the rubric: " + path);
+            SpaceRunAlienCampaign.ValidateActiveScene(path);
+            if (int.TryParse(Path.GetFileNameWithoutExtension(path).Replace("Level", ""), out int number)
+                && number >= 3 && number <= 22)
+            {
+                var interactions = player.GetComponent<PlayerInteractions>();
+                int stars = GameObject.FindGameObjectsWithTag("Star").Length;
+                int hazards = GameObject.FindGameObjectsWithTag("Hazard").Length;
+                int checkpoints = GameObject.Find("Checkpoints")
+                    .GetComponentsInChildren<CheckpointColor>(true).Length;
+                if (stars != number + 1 || hazards != number - 1 || checkpoints != number ||
+                    interactions == null || interactions.requiredStars != stars)
+                    throw new Exception($"Level {number} should have {number + 1} stars, " +
+                        $"{number} checkpoints and {number - 1} obstacles; found " +
+                        $"{stars}, {checkpoints}, {hazards}: {path}");
+                var puzzle = UnityEngine.Object.FindFirstObjectByType<SpaceConstellationPuzzle>(
+                    FindObjectsInactive.Include);
+                if (puzzle == null || puzzle.playerMovement != player.GetComponent<PlayerMovement>() ||
+                    puzzle.exitGate != GameObject.Find("ExitGate"))
+                    throw new Exception("Puzzle or exit gate lost its scene reference: " + path);
+            }
             if (!scene.isLoaded) throw new Exception("Failed to load " + path);
         }
 

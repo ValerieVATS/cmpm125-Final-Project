@@ -2,7 +2,7 @@
 
 **Team Nova — Daisy and Valerie**
 
-Leap across a chain of asteroids, collect scattered stars and trace the constellation that opens the exit portal. Finish a mission to unlock the next one. Checkpoints keep you moving, but three deaths end the run.
+Leap across jump-sized gaps between asteroids, collect scattered stars and trace the constellation that opens the exit portal. **22 missions** unlock one at a time; each new route adds more stars, checkpoints and glowing red aliens that explode into particles on contact. Checkpoints keep you moving, but three deaths end the run.
 
 **Controls:** WASD or arrows to move, Space to jump, mouse to connect stars, Esc to pause, Enter for the next mission. Music and effects volume controls are in Options.
 
