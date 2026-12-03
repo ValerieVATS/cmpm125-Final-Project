@@ -18,6 +18,21 @@ public class SpaceConstellationPuzzle : MonoBehaviour
     private int nextStar = 0;
     private bool solved = false;
 
+    public bool IsSolved => solved;
+
+    void Awake()
+    {
+        // The scene's star buttons currently have no Inspector click actions.
+        // Connect them to their displayed order in both level scenes at runtime.
+        for (int i = 0; i < starNodes.Length; i++)
+        {
+            int starIndex = i;
+            Button button = starNodes[i].GetComponent<Button>();
+            if (button != null)
+                button.onClick.AddListener(() => SelectStar(starIndex));
+        }
+    }
+
     public void OpenPuzzle()
     {
         if (solved) return;

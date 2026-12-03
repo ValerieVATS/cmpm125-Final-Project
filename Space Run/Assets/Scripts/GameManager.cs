@@ -7,8 +7,8 @@ public enum GameState { Playing, Paused, LevelComplete, GameOver }
 /// <summary>
 /// Owns overall game state (playing / paused / won / game over) and the stats
 /// that carry between level scenes. Persists across scene loads.
-/// Put a GameManager prefab in EVERY scene so any level can be tested on its own;
-/// extra copies destroy themselves automatically.
+/// Created by the player when testing any level on its own; extra scene copies
+/// destroy themselves automatically.
 /// </summary>
 public class GameManager : MonoBehaviour
 {
@@ -61,6 +61,60 @@ public class GameManager : MonoBehaviour
         {
             PlayTime += Time.deltaTime;
         }
+
+        if (State == GameState.LevelComplete && Input.GetKeyDown(KeyCode.Return))
+        {
+            if (HasNextLevel) LoadNextLevel();
+            else StartNewRun("Level1");
+        }
+    }
+
+    bool HasNextLevel => SceneManager.GetActiveScene().buildIndex + 1 < SceneManager.sceneCountInBuildSettings;
+
+    // A self-contained level HUD and completion screen until the final menus are built.
+    // This works in a standalone/WebGL build without needing scene-specific UI references.
+    void OnGUI()
+    {
+        if (State == GameState.Playing)
+        {
+            GUI.Box(new Rect(12, 12, 200, 54),
+                $"Level {SceneManager.GetActiveScene().buildIndex + 1}  |  Total stars: {TotalStars}");
+            return;
+        }
+
+        if (State != GameState.LevelComplete && State != GameState.Paused) return;
+
+        float width = Mathf.Min(440f, Screen.width - 24f);
+        float height = 230f;
+        Rect panel = new Rect((Screen.width - width) / 2f, (Screen.height - height) / 2f, width, height);
+        GUILayout.BeginArea(panel, GUI.skin.box);
+        GUILayout.Space(18);
+
+        GUIStyle titleStyle = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = 24,
+            fontStyle = FontStyle.Bold
+        };
+        if (State == GameState.Paused)
+        {
+            GUILayout.Label("Paused", titleStyle);
+            GUILayout.Space(20);
+            if (GUILayout.Button("Resume (Esc)", GUILayout.Height(44))) Resume();
+        }
+        else
+        {
+            GUILayout.Label(HasNextLevel ? "Level complete!" : "You finished Space Run!", titleStyle);
+            GUILayout.Label($"Total stars: {TotalStars}    |    Deaths: {Deaths}", titleStyle);
+            GUILayout.Space(16);
+            if (GUILayout.Button(HasNextLevel ? "Next level (Enter)" : "Play again (Enter)",
+                    GUILayout.Height(44)))
+            {
+                if (HasNextLevel) LoadNextLevel();
+                else StartNewRun("Level1");
+            }
+        }
+        GUILayout.EndArea();
     }
 
     void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
@@ -98,8 +152,7 @@ public class GameManager : MonoBehaviour
         int next = SceneManager.GetActiveScene().buildIndex + 1;
         if (next < SceneManager.sceneCountInBuildSettings)
             SceneManager.LoadScene(next);
-        else
-            SceneManager.LoadScene(creditsScene); // finished the final level
+        // The last level stays on the victory screen instead of loading a missing credits scene.
     }
 
     public void RestartLevel()

@@ -63,6 +63,8 @@ public class PlayerMovement : MonoBehaviour
 
     public void Respawn()
     {
+        // Count both hazard hits and falls in the stats that persist across scenes.
+        GameManager.Instance?.RegisterDeath();
         controller.enabled = false;
         transform.position = respawnPoint;
         controller.enabled = true;

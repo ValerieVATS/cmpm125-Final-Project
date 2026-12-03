@@ -15,10 +15,18 @@ public class PlayerInteractions : MonoBehaviour
     public GameObject exitGate;
 
     private PlayerMovement movement;
+    private SpaceConstellationPuzzle puzzle;
 
     void Start()
     {
         movement = GetComponent<PlayerMovement>();
+        puzzle = FindFirstObjectByType<SpaceConstellationPuzzle>();
+
+        // Keep total stars between scene loads, even when the first scene is played directly.
+        if (GameManager.Instance == null)
+            new GameObject("GameManager").AddComponent<GameManager>();
+
+        UpdateStarCounter();
 
         if (exitGate != null)
         {
@@ -31,6 +39,7 @@ public class PlayerInteractions : MonoBehaviour
         if (other.CompareTag("Star"))
         {
             starsCollected++;
+            GameManager.Instance?.AddStars(1);
 
             UpdateStarCounter();
 
@@ -39,14 +48,11 @@ public class PlayerInteractions : MonoBehaviour
 
             Destroy(other.gameObject);
 
-            if (starsCollected >= requiredStars)
+            if (starsCollected == requiredStars)
             {
-                Debug.Log("All stars collected! Exit unlocked.");
-
-                if (exitGate != null)
-                {
-                    exitGate.SetActive(true);
-                }
+                Debug.Log("All stars collected! Complete the constellation to open the exit.");
+                if (puzzle != null) puzzle.OpenPuzzle();
+                else if (exitGate != null) exitGate.SetActive(true);
             }
         }
 
@@ -74,9 +80,10 @@ public class PlayerInteractions : MonoBehaviour
 
         if (other.CompareTag("Finish"))
         {
-            if (starsCollected >= requiredStars)
+            if (starsCollected >= requiredStars && (puzzle == null || puzzle.IsSolved))
             {
                 Debug.Log("LEVEL COMPLETE!");
+                GameManager.Instance?.CompleteLevel();
             }
         }
     }
