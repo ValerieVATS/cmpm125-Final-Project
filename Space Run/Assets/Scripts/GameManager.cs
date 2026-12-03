@@ -25,6 +25,7 @@ public class GameManager : MonoBehaviour
 
     // ---- Stats carried between scenes ----
     public int TotalStars { get; private set; }
+    public int RemainingStars { get; private set; }
     public int Deaths { get; private set; }
     public float PlayTime { get; private set; }
 
@@ -38,6 +39,7 @@ public class GameManager : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
         SceneManager.sceneLoaded += HandleSceneLoaded;
+        SpaceRunAudioSettings.EnsureAudioManager();
     }
 
     void OnDestroy()
@@ -51,6 +53,8 @@ public class GameManager : MonoBehaviour
 
     void Update()
     {
+        if (!IsLevelScene) return;
+
         if (Input.GetKeyDown(KeyCode.Escape))
         {
             if (State == GameState.Playing) Pause();
@@ -65,20 +69,52 @@ public class GameManager : MonoBehaviour
         if (State == GameState.LevelComplete && Input.GetKeyDown(KeyCode.Return))
         {
             if (HasNextLevel) LoadNextLevel();
-            else StartNewRun("Level1");
+            else RestartFromFirstLevel();
         }
     }
 
-    bool HasNextLevel => SceneManager.GetActiveScene().buildIndex + 1 < SceneManager.sceneCountInBuildSettings;
+    bool HasNextLevel => SpaceRunLevelProgress.TryGetNextLevel(
+        SceneManager.GetActiveScene().buildIndex, out _);
+    bool IsLevelScene => SpaceRunLevelProgress.GetLevelNumber(
+        SceneManager.GetActiveScene().buildIndex) > 0;
+
+    void RestartFromFirstLevel()
+    {
+        if (SpaceRunLevelProgress.TryGetFirstLevel(out var first)) StartNewRun(first.SceneName);
+        else QuitToMenu();
+    }
 
     // A self-contained level HUD and completion screen until the final menus are built.
     // This works in a standalone/WebGL build without needing scene-specific UI references.
+    GUIStyle fixedTextButton;
+
+    GUIStyle FixedTextButton
+    {
+        get
+        {
+            if (fixedTextButton != null) return fixedTextButton;
+
+            fixedTextButton = new GUIStyle(GUI.skin.button);
+            Color textColor = fixedTextButton.normal.textColor;
+            fixedTextButton.hover.textColor = textColor;
+            fixedTextButton.active.textColor = textColor;
+            fixedTextButton.focused.textColor = textColor;
+            fixedTextButton.onNormal.textColor = textColor;
+            fixedTextButton.onHover.textColor = textColor;
+            fixedTextButton.onActive.textColor = textColor;
+            fixedTextButton.onFocused.textColor = textColor;
+            return fixedTextButton;
+        }
+    }
+
     void OnGUI()
     {
+        if (!IsLevelScene) return;
+
         if (State == GameState.Playing)
         {
-            GUI.Box(new Rect(12, 12, 200, 54),
-                $"Level {SceneManager.GetActiveScene().buildIndex + 1}  |  Total stars: {TotalStars}");
+            GUI.Box(new Rect(12, 12, 220, 76),
+                $"Level {SpaceRunLevelProgress.GetLevelNumber(SceneManager.GetActiveScene().buildIndex)}\nStars left: {RemainingStars}  |  Total: {TotalStars}");
             return;
         }
 
@@ -100,7 +136,12 @@ public class GameManager : MonoBehaviour
         {
             GUILayout.Label("Paused", titleStyle);
             GUILayout.Space(20);
-            if (GUILayout.Button("Resume (Esc)", GUILayout.Height(44))) Resume();
+            if (GUILayout.Button("Resume (Esc)", FixedTextButton, GUILayout.Height(44))) Resume();
+            if (GUILayout.Button("Main menu", FixedTextButton, GUILayout.Height(36)))
+            {
+                QuitToMenu();
+                GUIUtility.ExitGUI();
+            }
         }
         else
         {
@@ -108,10 +149,16 @@ public class GameManager : MonoBehaviour
             GUILayout.Label($"Total stars: {TotalStars}    |    Deaths: {Deaths}", titleStyle);
             GUILayout.Space(16);
             if (GUILayout.Button(HasNextLevel ? "Next level (Enter)" : "Play again (Enter)",
-                    GUILayout.Height(44)))
+                    FixedTextButton, GUILayout.Height(44)))
             {
                 if (HasNextLevel) LoadNextLevel();
-                else StartNewRun("Level1");
+                else RestartFromFirstLevel();
+                GUIUtility.ExitGUI();
+            }
+            if (GUILayout.Button("Main menu", FixedTextButton, GUILayout.Height(32)))
+            {
+                QuitToMenu();
+                GUIUtility.ExitGUI();
             }
         }
         GUILayout.EndArea();
@@ -133,10 +180,18 @@ public class GameManager : MonoBehaviour
 
     public void AddStars(int amount) => TotalStars += amount;
 
+    public void SetStarsRemaining(int count) => RemainingStars = Mathf.Max(0, count);
+
     public void RegisterDeath() => Deaths++;
 
     /// <summary>Call when the player reaches the exit with enough stars / solves the puzzle.</summary>
-    public void CompleteLevel() => SetState(GameState.LevelComplete);
+    public void CompleteLevel()
+    {
+        if (State != GameState.Playing || !IsLevelScene) return;
+        SpaceRunLevelProgress.MarkCompleted(
+            SpaceRunLevelProgress.GetLevelNumber(SceneManager.GetActiveScene().buildIndex));
+        SetState(GameState.LevelComplete);
+    }
 
     /// <summary>Call when health hits zero (Valerie's health system).</summary>
     public void GameOver() => SetState(GameState.GameOver);
@@ -149,10 +204,10 @@ public class GameManager : MonoBehaviour
 
     public void LoadNextLevel()
     {
-        int next = SceneManager.GetActiveScene().buildIndex + 1;
-        if (next < SceneManager.sceneCountInBuildSettings)
-            SceneManager.LoadScene(next);
-        // The last level stays on the victory screen instead of loading a missing credits scene.
+        if (SpaceRunLevelProgress.TryGetNextLevel(
+                SceneManager.GetActiveScene().buildIndex, out var next))
+            SceneManager.LoadScene(next.BuildIndex);
+        // The last level stays on the victory screen.
     }
 
     public void RestartLevel()
@@ -164,6 +219,7 @@ public class GameManager : MonoBehaviour
     public void StartNewRun(string firstLevelScene)
     {
         TotalStars = 0;
+        RemainingStars = 0;
         Deaths = 0;
         PlayTime = 0f;
         SceneManager.LoadScene(firstLevelScene);

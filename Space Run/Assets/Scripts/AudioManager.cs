@@ -22,6 +22,7 @@ public class AudioManager : MonoBehaviour
         }
         Instance = this;
         DontDestroyOnLoad(gameObject);
+        SpaceRunAudioSettings.Apply();
     }
 
     public void PlaySFX(AudioClip clip, float volume = 1f)
@@ -33,10 +34,13 @@ public class AudioManager : MonoBehaviour
     /// <summary>Switches music track; does nothing if that track is already playing.</summary>
     public void PlayMusic(AudioClip clip)
     {
-        if (musicSource == null || clip == null || musicSource.clip == clip) return;
-        musicSource.clip = clip;
-        musicSource.loop = true;
-        musicSource.Play();
+        if (musicSource == null || clip == null) return;
+        if (musicSource.clip != clip)
+        {
+            musicSource.clip = clip;
+            musicSource.loop = true;
+        }
+        if (!musicSource.isPlaying) musicSource.Play();
     }
 
     public void SetMusicVolume(float v) { if (musicSource) musicSource.volume = v; }

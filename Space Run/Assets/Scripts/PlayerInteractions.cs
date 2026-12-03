@@ -91,10 +91,11 @@ public class PlayerInteractions : MonoBehaviour
     // Updates the visible star counter
     void UpdateStarCounter()
     {
+        GameManager.Instance?.SetStarsRemaining(requiredStars - starsCollected);
         if (starCounterText != null)
         {
             starCounterText.text =
-                "Stars: " + starsCollected + "/" + requiredStars;
+                "Stars left: " + Mathf.Max(0, requiredStars - starsCollected);
         }
     }
 }

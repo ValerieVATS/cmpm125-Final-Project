@@ -7,7 +7,7 @@ public class PlayerMovement : MonoBehaviour
     [Header("Movement Settings")]
     public float moveSpeed = 6f;
     public float jumpHeight = 2f;
-    public float gravity = -20f;
+    public float gravity = -13f;
 
     private CharacterController controller;
     private Vector3 velocity;
