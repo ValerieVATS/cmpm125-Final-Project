@@ -39,6 +39,7 @@ public class PlayerInteractions : MonoBehaviour
         if (other.CompareTag("Star"))
         {
             other.GetComponent<StarPickupVFX>()?.PlayPickupBurst();
+            AudioManager.Instance?.PlaySFX(Resources.Load<AudioClip>("StarChime"), 0.65f);
             starsCollected++;
             GameManager.Instance?.AddStars(1);
 

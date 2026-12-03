@@ -13,3 +13,13 @@ The photograph was resized for use as a skybox. Its use does not imply endorseme
 ## Background music
 
 The menu and levels loop a three-minute excerpt from the team-provided MP3 *Travel the Universe While Relaxation ★ Space Ambient Music - Relaxation Ambient Music*. It was converted to a smaller OGG file for the WebGL build (`Space Run/Assets/Resources/SpaceAmbient.ogg`); the original MP3 in Downloads was not changed. **Confirm you have permission to redistribute this recording before publishing the game.**
+
+## Run and build
+
+Open `Space Run` with Unity 6.0 or later (tested with 6000.3.12f1). Start from `Assets/Scenes/MainMenu.unity` or use the main menu as the first scene in Build Profiles. In Unity, **Tools > Space Run > Build WebGL for Submission** validates the player art/camera in both levels and creates `Space Run/Builds/WebGL/` (ignored by Git). The original, reusable cosmonaut visual is `Assets/Models/CosmonautVisual.prefab`; it is already installed in each playable scene. To regenerate missing model assets use **Tools > Space Run > Build Cosmonaut Player**. The original chime WAV files can be recreated with `python tools/make_sfx.py`.
+
+Game controls: WASD/arrows to move, Space to jump, mouse to select constellation stars, Esc to pause, Enter for the next level. Collect three stars, complete the constellation puzzle and reach the exit portal. Two checkpoints per level update the respawn point; three deaths in a run show the lose screen. Finish a level to unlock the next; unlocks survive restarting the game. Other stats carry across levels until a new run.
+
+## Submission hand-off
+
+See [`submission/README.md`](submission/README.md) for the WebGL zip, storefront icon/credits, screenshot and 3–5 minute showcase checklist. The music's public redistribution rights are **not verified**. Do not publish the audio without permission or replace it with licensed audio first.

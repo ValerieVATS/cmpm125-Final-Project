@@ -28,6 +28,7 @@ public class GameManager : MonoBehaviour
     public int RemainingStars { get; private set; }
     public int Deaths { get; private set; }
     public float PlayTime { get; private set; }
+    public int MaxDeaths = 3;
 
     void Awake()
     {
@@ -87,25 +88,22 @@ public class GameManager : MonoBehaviour
     // A self-contained level HUD and completion screen until the final menus are built.
     // This works in a standalone/WebGL build without needing scene-specific UI references.
     GUIStyle fixedTextButton;
+    GUIStyle fixedTextBox;
+    GUIStyle fixedTextTitle;
 
-    GUIStyle FixedTextButton
-    {
-        get
+    GUIStyle FixedTextButton => fixedTextButton ??
+        (fixedTextButton = SpaceRunGUIText.KeepColor(new GUIStyle(GUI.skin.button)));
+
+    GUIStyle FixedTextBox => fixedTextBox ??
+        (fixedTextBox = SpaceRunGUIText.KeepColor(new GUIStyle(GUI.skin.box)));
+
+    GUIStyle FixedTextTitle => fixedTextTitle ??
+        (fixedTextTitle = SpaceRunGUIText.KeepColor(new GUIStyle(GUI.skin.label)
         {
-            if (fixedTextButton != null) return fixedTextButton;
-
-            fixedTextButton = new GUIStyle(GUI.skin.button);
-            Color textColor = fixedTextButton.normal.textColor;
-            fixedTextButton.hover.textColor = textColor;
-            fixedTextButton.active.textColor = textColor;
-            fixedTextButton.focused.textColor = textColor;
-            fixedTextButton.onNormal.textColor = textColor;
-            fixedTextButton.onHover.textColor = textColor;
-            fixedTextButton.onActive.textColor = textColor;
-            fixedTextButton.onFocused.textColor = textColor;
-            return fixedTextButton;
-        }
-    }
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = 24,
+            fontStyle = FontStyle.Bold
+        }));
 
     void OnGUI()
     {
@@ -114,27 +112,22 @@ public class GameManager : MonoBehaviour
         if (State == GameState.Playing)
         {
             GUI.Box(new Rect(12, 12, 220, 76),
-                $"Level {SpaceRunLevelProgress.GetLevelNumber(SceneManager.GetActiveScene().buildIndex)}\nStars left: {RemainingStars}  |  Total: {TotalStars}");
+                $"Level {SpaceRunLevelProgress.GetLevelNumber(SceneManager.GetActiveScene().buildIndex)}\nStars left: {RemainingStars}  |  Total: {TotalStars}", FixedTextBox);
             return;
         }
 
-        if (State != GameState.LevelComplete && State != GameState.Paused) return;
+        if (State != GameState.LevelComplete && State != GameState.Paused &&
+            State != GameState.GameOver) return;
 
         float width = Mathf.Min(440f, Screen.width - 24f);
         float height = 230f;
         Rect panel = new Rect((Screen.width - width) / 2f, (Screen.height - height) / 2f, width, height);
-        GUILayout.BeginArea(panel, GUI.skin.box);
+        GUILayout.BeginArea(panel, FixedTextBox);
         GUILayout.Space(18);
 
-        GUIStyle titleStyle = new GUIStyle(GUI.skin.label)
-        {
-            alignment = TextAnchor.MiddleCenter,
-            fontSize = 24,
-            fontStyle = FontStyle.Bold
-        };
         if (State == GameState.Paused)
         {
-            GUILayout.Label("Paused", titleStyle);
+            GUILayout.Label("Paused", FixedTextTitle);
             GUILayout.Space(20);
             if (GUILayout.Button("Resume (Esc)", FixedTextButton, GUILayout.Height(44))) Resume();
             if (GUILayout.Button("Main menu", FixedTextButton, GUILayout.Height(36)))
@@ -143,10 +136,27 @@ public class GameManager : MonoBehaviour
                 GUIUtility.ExitGUI();
             }
         }
+        else if (State == GameState.GameOver)
+        {
+            GUILayout.Label("Mission failed", FixedTextTitle);
+            GUILayout.Label($"Deaths: {Deaths} / {MaxDeaths}", FixedTextTitle);
+            GUILayout.Space(16);
+            if (GUILayout.Button("Try again", FixedTextButton, GUILayout.Height(44)))
+            {
+                // Restart this mission with fresh run stats, but keep saved unlocks.
+                StartNewRun(SceneManager.GetActiveScene().name);
+                GUIUtility.ExitGUI();
+            }
+            if (GUILayout.Button("Main menu", FixedTextButton, GUILayout.Height(32)))
+            {
+                QuitToMenu();
+                GUIUtility.ExitGUI();
+            }
+        }
         else
         {
-            GUILayout.Label(HasNextLevel ? "Level complete!" : "You finished Space Run!", titleStyle);
-            GUILayout.Label($"Total stars: {TotalStars}    |    Deaths: {Deaths}", titleStyle);
+            GUILayout.Label(HasNextLevel ? "Level complete!" : "You finished Space Run!", FixedTextTitle);
+            GUILayout.Label($"Total stars: {TotalStars}    |    Deaths: {Deaths}", FixedTextTitle);
             GUILayout.Space(16);
             if (GUILayout.Button(HasNextLevel ? "Next level (Enter)" : "Play again (Enter)",
                     FixedTextButton, GUILayout.Height(44)))
@@ -182,7 +192,12 @@ public class GameManager : MonoBehaviour
 
     public void SetStarsRemaining(int count) => RemainingStars = Mathf.Max(0, count);
 
-    public void RegisterDeath() => Deaths++;
+    public void RegisterDeath()
+    {
+        if (State != GameState.Playing) return;
+        Deaths++;
+        if (Deaths >= MaxDeaths) GameOver();
+    }
 
     /// <summary>Call when the player reaches the exit with enough stars / solves the puzzle.</summary>
     public void CompleteLevel()
@@ -194,7 +209,10 @@ public class GameManager : MonoBehaviour
     }
 
     /// <summary>Call when health hits zero (Valerie's health system).</summary>
-    public void GameOver() => SetState(GameState.GameOver);
+    public void GameOver()
+    {
+        if (State == GameState.Playing) SetState(GameState.GameOver);
+    }
 
     // ---- Called by UI buttons ----
 

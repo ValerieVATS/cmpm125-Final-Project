@@ -13,6 +13,31 @@ public static class SpaceRunGameSetup
     const string Meshes = Art + "/Meshes";
     const string MenuScene = "Assets/Scenes/MainMenu.unity";
 
+    [MenuItem("Tools/Space Run/Add Second Checkpoints")]
+    public static void AddSecondCheckpoints()
+    {
+        foreach (string name in new[] { "Level1", "Level2" })
+        {
+            var scene = EditorSceneManager.OpenScene("Assets/Scenes/" + name + ".unity", OpenSceneMode.Single);
+            GameObject original = GameObject.Find("Checkpoint1");
+            GameObject platform = GameObject.Find("Platform5");
+            if (original == null || platform == null || original.GetComponent<CheckpointColor>() == null)
+                throw new System.Exception("Missing Checkpoint1 or Platform5 in " + name);
+            if (GameObject.Find("Checkpoint2") != null) continue;
+
+            // Clone the working checkpoint trigger/materials and place it on a later
+            // asteroid. Respawning there is handled by the existing PlayerInteractions.
+            GameObject second = Object.Instantiate(original, original.transform.parent);
+            second.name = "Checkpoint2";
+            float platformTop = platform.GetComponent<BoxCollider>().bounds.max.y;
+            second.transform.position = new Vector3(platform.transform.position.x,
+                platformTop + 0.06f, platform.transform.position.z);
+            EditorSceneManager.MarkSceneDirty(scene);
+            EditorSceneManager.SaveScene(scene);
+            Debug.Log("Two reachable checkpoints ready in " + name);
+        }
+    }
+
     [MenuItem("Tools/Space Run/Validate Menu and Music")]
     public static void ValidateMenuAndMusic()
     {

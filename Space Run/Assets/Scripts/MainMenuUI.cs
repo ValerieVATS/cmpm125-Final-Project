@@ -48,12 +48,15 @@ public class MainMenuUI : MonoBehaviour
             alignment = TextAnchor.MiddleLeft
         };
         heading.normal.textColor = Red;
+        SpaceRunGUIText.KeepColor(heading);
 
         overline = new GUIStyle(GUI.skin.label) { fontSize = 13, fontStyle = FontStyle.Bold };
         overline.normal.textColor = Ink;
+        SpaceRunGUIText.KeepColor(overline);
 
         body = new GUIStyle(GUI.skin.label) { fontSize = 17, wordWrap = true };
         body.normal.textColor = Ink;
+        SpaceRunGUIText.KeepColor(body);
 
         button = new GUIStyle(GUI.skin.button)
         {
@@ -72,13 +75,7 @@ public class MainMenuUI : MonoBehaviour
         button.onActive.background = redTexture;
         button.onFocused.background = redTexture;
         button.normal.textColor = Color.white;
-        button.hover.textColor = Color.white;
-        button.active.textColor = Color.white;
-        button.focused.textColor = Color.white;
-        button.onNormal.textColor = Color.white;
-        button.onHover.textColor = Color.white;
-        button.onActive.textColor = Color.white;
-        button.onFocused.textColor = Color.white;
+        SpaceRunGUIText.KeepColor(button);
     }
 
     static void FillRect(Rect rect, Color color)
@@ -109,7 +106,7 @@ public class MainMenuUI : MonoBehaviour
         FillRect(new Rect(x + width - 5, y, 5, height), Red);
 
         GUILayout.BeginArea(new Rect(x + 30, y + 23, width - 60, height - 46));
-        scrollPosition = GUILayout.BeginScrollView(scrollPosition, false, true);
+        scrollPosition = GUILayout.BeginScrollView(scrollPosition, false, false);
         GUILayout.Label("TEAM NOVA   /   MISSION CONTROL", overline);
         GUILayout.Label(page == Page.Home ? "SPACE RUN" :
             page == Page.Levels ? "MISSIONS" : page == Page.Options ? "SETTINGS" : "CREDITS",
