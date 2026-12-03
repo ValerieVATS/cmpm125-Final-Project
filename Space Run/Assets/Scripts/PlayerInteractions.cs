@@ -38,6 +38,7 @@ public class PlayerInteractions : MonoBehaviour
     {
         if (other.CompareTag("Star"))
         {
+            other.GetComponent<StarPickupVFX>()?.PlayPickupBurst();
             starsCollected++;
             GameManager.Instance?.AddStars(1);
 
