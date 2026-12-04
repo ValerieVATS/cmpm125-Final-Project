@@ -86,6 +86,7 @@ public static class SpaceRunCampaignSetup
             platform.transform.position += new Vector3(x - surface.bounds.center.x,
                 routeTop - surface.bounds.max.y,
                 previous.bounds.max.z + surface.bounds.extents.z + targetGap - surface.bounds.center.z);
+            Physics.SyncTransforms();
             route.Add(platform);
             previous = surface;
         }
@@ -97,6 +98,7 @@ public static class SpaceRunCampaignSetup
         endPlatform.transform.position += new Vector3(endX - endSurface.bounds.center.x,
             routeTop - endSurface.bounds.max.y,
             previous.bounds.max.z + endSurface.bounds.extents.z + targetGap - endSurface.bounds.center.z);
+        Physics.SyncTransforms();
         exitGate.transform.position = endPlatform.transform.position + gateOffset;
 
         // The safe lane alternates each platform. Stars and checkpoints reward

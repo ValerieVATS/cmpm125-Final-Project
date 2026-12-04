@@ -210,9 +210,10 @@ public static class SpaceRunAlienCampaign
         int direction = Math.Sign(route[route.Length - 1].bounds.center.z - route[0].bounds.center.z);
         float startTop = route[0].bounds.max.y;
         var changes = new Dictionary<Transform, Vector3>();
-        foreach (var platform in route.Skip(1))
+        for (int i = 1; i < route.Length; i++)
         {
-            BoxCollider previous = route[Array.IndexOf(route, platform) - 1];
+            BoxCollider previous = route[i - 1];
+            BoxCollider platform = route[i];
             Bounds before = platform.bounds;
             float desiredZ = previous.bounds.center.z + direction *
                 (previous.bounds.extents.z + before.extents.z + gap);
@@ -223,6 +224,8 @@ public static class SpaceRunAlienCampaign
                 startTop - before.max.y, desiredZ - before.center.z);
             changes[platform.transform] = delta;
             platform.transform.position += delta;
+            // In edit mode BoxCollider.bounds may otherwise retain the old position.
+            Physics.SyncTransforms();
         }
 
         // Attach each gameplay object to the nearest platform in the ORIGINAL layout,
@@ -244,10 +247,12 @@ public static class SpaceRunAlienCampaign
             }).First();
             if (changes.TryGetValue(anchor.transform, out Vector3 delta)) item.transform.position += delta;
         }
+        Physics.SyncTransforms();
     }
 
     public static void ValidateActiveScene(string path)
     {
+        Physics.SyncTransforms();
         var movement = GameObject.Find("Player").GetComponent<PlayerMovement>();
         float jump = JumpRange(movement);
         BoxCollider[] route = Route();
